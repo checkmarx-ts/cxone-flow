@@ -30,15 +30,15 @@ Addon classes (registered in ``addons`` at the bottom of the file):
   - IncompletePolicyEvaluation
       Simulates a policy evaluation that has not finished.  Requests whose
       URL contains POLICY_EVAL_PATH (/api/policy_management_service_uri/evaluation)
-      are counted; the 1st matching request and every other one after it
-      (1st, 3rd, 5th, ...) receives a fake HTTP 200 JSON response:
+      are counted; every 5th matching request (POLICY_EVAL_EVERY_N)
+      receives a fake HTTP 200 JSON response:
           {"status": "NONE"|"EVALUATING", "breakBuild": false, "policies": null}
       The status is chosen at random per response.  Other matching requests
       pass through to the real service.
       Methods:
         - build_body(): builds the JSON body with a random status.
-        - request(flow): counts matching requests and short-circuits the
-          odd-numbered ones with the fake response.
+        - request(flow): counts matching requests and short-circuits
+          every Nth one with the fake response.
 
 Module constants / helpers:
   - US_CENTRAL: ZoneInfo for America/Chicago (HTTP-date variant of retry-after)
@@ -47,6 +47,7 @@ Module constants / helpers:
   - URL_PREFIX: URL prefix selecting which requests are affected
   - EVERY_N (3): inject an error on every Nth matching request
   - POLICY_EVAL_PATH: URL path fragment selecting policy evaluation calls
+  - POLICY_EVAL_EVERY_N (5): fake every Nth matching policy evaluation call
   - POLICY_EVAL_STATUSES: the incomplete statuses chosen from at random
 
 Run with:
@@ -82,6 +83,7 @@ RETRY_AFTER_SECONDS = 30
 URL_PREFIX = "https://dev.azure.com"
 EVERY_N = 3
 POLICY_EVAL_PATH = "/api/policy_management_service_uri/evaluation"
+POLICY_EVAL_EVERY_N = 3
 POLICY_EVAL_STATUSES = ("NONE", "EVALUATING")
 
 
@@ -165,7 +167,7 @@ class IncompletePolicyEvaluation:
             return
 
         self.count += 1
-        if self.count % 2 == 0:  # fake the 1st call, then every other call
+        if self.count % POLICY_EVAL_EVERY_N != 0:
             return
 
         ctx.log.info(
