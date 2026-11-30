@@ -29,4 +29,4 @@ python workflow_agent.py | tee -a /var/log/cxoneflow/workflow.log 2>&1 &
 echo Launching Nginx...
 nginx
 
-gunicorn --bind=127.0.0.1:5000 --name=CxOneFlow wsgi:app
+gunicorn --no-control-socket --bind=127.0.0.1:5000 --name=CxOneFlow wsgi:app
