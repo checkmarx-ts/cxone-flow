@@ -56,8 +56,6 @@ RUN curl https://nginx.org/keys/nginx_signing.key | gpg --dearmor \
 
 COPY docker/nginx /opt/cxone/nginx
 
-
-
 FROM nginx_config AS cxoneflow_package
 
 LABEL org.opencontainers.image.source="https://github.com/checkmarx-ts/cxone-flow"
@@ -73,7 +71,8 @@ WORKDIR /opt/cxone
 COPY ./ /opt/cxone/
 COPY docker/etc /etc
 
-RUN useradd -M -s /usr/sbin/nologin cxoneflow && \
+RUN --mount=type=secret,id=PACKAGE_INDEX \
+    useradd -M -s /usr/sbin/nologin cxoneflow && \
     chown -R root:cxoneflow /var/log/nginx && \
     chmod 775 -R /var/log/nginx && \
     chown -R root:cxoneflow /var/cache/nginx && \
@@ -93,9 +92,7 @@ RUN useradd -M -s /usr/sbin/nologin cxoneflow && \
     chown root:cxoneflow /var/log/cxoneflow && \
     chmod 775 /var/log/cxoneflow && \
     chown root:cxoneflow /etc/ssl/certs && \
-    chmod 775 /etc/ssl/certs
-
-RUN --mount=type=secret,id=PACKAGE_INDEX \
+    chmod 775 /etc/ssl/certs &&  \
     pip install -r requirements.txt \
       --no-cache-dir --break-system-packages --root-user-action ignore \
       $([ -f "/run/secrets/PACKAGE_INDEX" ] && printf -- "--index-url $(cat /run/secrets/PACKAGE_INDEX)" ) && \
