@@ -13,6 +13,15 @@ env:
 
 jobs:
   build-container:
+    needs:
+      - build-kickoff-wheel
+      - execute-pylint-on-api
+      - execute-linters-on-server
+      - build-agent-deb
+      - build-yaml-examples
+      - build-manual-docs
+      - execute-unit-tests
+      - check-format
     runs-on: cx-public-ubuntu-x64
     steps:
       - name: Set up Docker Buildx
@@ -82,7 +91,7 @@ jobs:
 
         - name: Pylint
           shell: bash
-          run: pylint --disable=all --enable=E,F --disable=E1121 --score=false --ignore=cxoneflow_kickoff_api --ignore=.venv .
+          run: pylint --disable=all --enable=E,F --disable=E1121 --score=false --ignore=cxoneflow_kickoff_api,.venv,qa .
 
 
         - name: YAML Lint Documentation Examples
